@@ -9,7 +9,7 @@ export const MOVIES: Movie[] = [
     synopsis:
       "Heroes from three different worlds must unite when they're thrust together to confront a catastrophic danger that could destroy everything they know.",
     posterUrl: '/assets/07608a5850466540.png',
-    ticketPosterUrl: '/assets/0db8069435b3fd54.png',
+    ticketPosterUrl: '/assets/71bcd4ed0eb6f9eb.png',
     badge: 'IN THE SPOTLIGHT',
     badgeVariant: 'purple',
     status: 'now-showing',
@@ -98,7 +98,7 @@ export const INITIAL_BOOKINGS: TicketBooking[] = [
     cinemaName: 'West End Cinema',
     totalPrice: 600,
     status: 'upcoming',
-    posterUrl: '/assets/0db8069435b3fd54.png',
+    posterUrl: '/assets/71bcd4ed0eb6f9eb.png',
     barcodeUrl: '/assets/843f82347da72458.png',
   },
 ];

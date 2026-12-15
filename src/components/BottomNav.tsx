@@ -1,5 +1,4 @@
 import React from 'react';
-import { Home, MapPin, LayoutGrid, Ticket, User } from 'lucide-react';
 import { ScreenId } from '../types';
 
 interface BottomNavProps {
@@ -7,13 +6,29 @@ interface BottomNavProps {
   onNavigate: (screen: ScreenId) => void;
 }
 
-const NAV_ITEMS: { id: ScreenId; label: string; icon: React.FC<{ className?: string }> }[] = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'location', label: 'Location', icon: MapPin },
-  { id: 'movies', label: 'Movies', icon: LayoutGrid },
-  { id: 'tickets', label: 'Tickets', icon: Ticket },
-  { id: 'profile', label: 'Profile', icon: User },
+type NavItem = {
+  id: ScreenId;
+  label: string;
+  icon: string;
+  // Glyph size, from the Figma icon exports.
+  iconW: number;
+  iconH: number;
+  // Slot size in the Figma icon row (home / location carry 10px padding).
+  slotW: number;
+  slotH: number;
+};
+
+const NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home', icon: '/assets/nav-home.svg', iconW: 36, iconH: 36, slotW: 56, slotH: 56 },
+  { id: 'location', label: 'Location', icon: '/assets/nav-location.svg', iconW: 36, iconH: 36, slotW: 56, slotH: 56 },
+  { id: 'movies', label: 'Movies', icon: '/assets/nav-grid.svg', iconW: 38, iconH: 38, slotW: 38, slotH: 38 },
+  { id: 'tickets', label: 'Tickets', icon: '/assets/nav-ticket.svg', iconW: 43.2, iconH: 27, slotW: 54, slotH: 55 },
+  { id: 'profile', label: 'Profile', icon: '/assets/nav-profile.svg', iconW: 42, iconH: 40, slotW: 42, slotH: 40 },
 ];
+
+// The active ring is 80px, centered 12px below the top edge of the 90px bar.
+// The icon row's center sits 39px below that edge, so the ring is raised 27px.
+const RING_RAISE = 27;
 
 export const BottomNav: React.FC<BottomNavProps> = ({ activeScreen, onNavigate }) => {
   const effectiveActive =
@@ -24,15 +39,21 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeScreen, onNavigate }
         : activeScreen;
 
   return (
-    <div className="sticky bottom-0 z-30 w-full px-3 pb-3 pt-2 pointer-events-none">
+    <div className="sticky bottom-0 z-30 h-[90px] w-full shrink-0">
+      {/* Base: full-width docked bar (Figma: 402x90, mint 30% border). The Figma fill is a
+          white 60% overlay-blend layer; blend modes don't reach the screen behind this
+          stacking context, so the same dark frosted-glass result is painted directly. */}
       <div
-        className="pointer-events-auto relative mx-auto flex h-[74px] w-full items-center justify-around rounded-[34px] border border-[#8dffdf]/25 px-3 shadow-[0_-8px_32px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+        className="absolute inset-0 border border-[#8dffdf]/30 backdrop-blur-xl"
         style={{
           background:
-            'linear-gradient(180deg, rgba(60, 64, 60, 0.72) 0%, rgba(36, 42, 37, 0.92) 100%)',
+            'linear-gradient(180deg, rgba(58, 64, 58, 0.78) 0%, rgba(30, 36, 31, 0.96) 100%)',
         }}
-      >
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+      />
+
+      {/* Icon row (Figma: gap 20, top 11px inside the bar) */}
+      <div className="absolute left-1/2 top-[11px] flex -translate-x-1/2 items-center gap-[20px]">
+        {NAV_ITEMS.map(({ id, label, icon, iconW, iconH, slotW, slotH }) => {
           const isActive = effectiveActive === id;
           return (
             <button
@@ -40,23 +61,47 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeScreen, onNavigate }
               type="button"
               onClick={() => onNavigate(id)}
               aria-label={label}
-              className="group relative flex flex-col items-center justify-center focus:outline-none"
+              aria-current={isActive ? 'page' : undefined}
+              className="group relative flex shrink-0 items-center justify-center focus:outline-none"
+              style={{ width: slotW, height: slotH }}
             >
-              {isActive ? (
-                <div
-                  className="-mt-7 flex size-[62px] items-center justify-center rounded-full border border-[#8dffdf]/70 shadow-[0_0_24px_rgba(141,255,223,0.35)] transition-transform duration-200"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 35% 30%, rgba(110, 120, 114, 0.85), rgba(38, 44, 40, 0.95))',
-                  }}
-                >
-                  <Icon className="size-6 text-white stroke-[2.2]" />
-                </div>
-              ) : (
-                <div className="flex size-11 items-center justify-center rounded-full text-white/80 transition-colors group-hover:text-[#8dffdf]">
-                  <Icon className="size-6 stroke-[1.9]" />
-                </div>
+              {isActive && (
+                <>
+                  {/* Active ring (92x92 export; the circle center is at 46,40) */}
+                  <img
+                    src="/assets/nav-active-ring.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute h-[92px] w-[92px] max-w-none"
+                    style={{
+                      left: `calc(50% - 46px)`,
+                      top: `calc(50% - ${40 + RING_RAISE}px)`,
+                    }}
+                  />
+                  <img
+                    src={icon}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute max-w-none"
+                    style={{
+                      width: iconW,
+                      height: iconH,
+                      left: `calc(50% - ${iconW / 2}px)`,
+                      top: `calc(50% - ${iconH / 2 + RING_RAISE}px)`,
+                    }}
+                  />
+                </>
               )}
+
+              <img
+                src={icon}
+                alt=""
+                aria-hidden="true"
+                className={`max-w-none transition-opacity ${
+                  isActive ? 'opacity-0' : 'group-hover:opacity-80'
+                }`}
+                style={{ width: iconW, height: iconH }}
+              />
             </button>
           );
         })}
