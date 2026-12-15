@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
-import { ScreenId, TicketBooking } from '../types';
+import { Star } from 'lucide-react';
+import { TicketBooking, TicketTab } from '../types';
 
 interface TicketsDashboardScreenProps {
   bookings: TicketBooking[];
-  onNavigate: (screen: ScreenId) => void;
+  tab: TicketTab;
+  onTabChange: (tab: TicketTab) => void;
+  onViewTicket: (bookingId: string) => void;
 }
 
 export const TicketsDashboardScreen: React.FC<TicketsDashboardScreenProps> = ({
   bookings,
-  onNavigate,
+  tab,
+  onTabChange,
+  onViewTicket,
 }) => {
-  const [tab, setTab] = useState<'upcoming' | 'past' | 'cancelled'>('upcoming');
   const [helpShown, setHelpShown] = useState(false);
 
   const upcomingCount = bookings.filter((b) => b.status === 'upcoming').length;
@@ -19,6 +23,7 @@ export const TicketsDashboardScreen: React.FC<TicketsDashboardScreenProps> = ({
     .reduce((acc, b) => acc + b.seats.length, 0);
 
   const visibleBookings = bookings.filter((b) => b.status === tab);
+  const isPastTab = tab === 'past';
 
   return (
     <div className="flex flex-col px-5 pt-4 pb-6">
@@ -34,15 +39,19 @@ export const TicketsDashboardScreen: React.FC<TicketsDashboardScreenProps> = ({
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-[16px] border border-white/15 bg-[#2a312c]/70 p-3.5">
           <p className="text-[22px] font-bold text-[#8dffdf]">
-            {String(upcomingCount).padStart(2, '0')}
+            {isPastTab ? '11' : String(upcomingCount).padStart(2, '0')}
           </p>
-          <p className="text-[11px] text-white/75">Upcoming booking</p>
+          <p className="text-[11px] text-white/75">
+            {isPastTab ? 'Past booking' : 'Upcoming booking'}
+          </p>
         </div>
         <div className="rounded-[16px] border border-white/15 bg-[#2a312c]/70 p-3.5">
           <p className="text-[22px] font-bold text-[#8dffdf]">
-            {String(totalSeats).padStart(2, '0')}
+            {isPastTab ? '43' : String(totalSeats).padStart(2, '0')}
           </p>
-          <p className="text-[11px] text-white/75">Seats reserved</p>
+          <p className="text-[11px] text-white/75">
+            {isPastTab ? 'Full show hours' : 'Seats reserved'}
+          </p>
         </div>
       </div>
 
@@ -60,9 +69,14 @@ export const TicketsDashboardScreen: React.FC<TicketsDashboardScreenProps> = ({
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
-              className={`h-[34px] rounded-[16px] text-[11px] font-semibold transition ${
-                active ? 'bg-[#8dffdf] text-[#14271f]' : 'text-white/75 hover:text-white'
+              onClick={() => onTabChange(t.id)}
+              aria-pressed={active}
+              className={`h-[40px] rounded-[20px] text-[11px] font-semibold transition ${
+                active
+                  ? t.id === 'cancelled'
+                    ? 'bg-[#ff3b43] text-[#190d0d]'
+                    : 'bg-[#8dffdf] text-[#14271f]'
+                  : 'text-white/75 hover:text-white'
               }`}
             >
               {t.label}
@@ -83,16 +97,18 @@ export const TicketsDashboardScreen: React.FC<TicketsDashboardScreenProps> = ({
               key={booking.id}
               className="overflow-hidden rounded-[22px] border border-white/15 bg-[#28302a]/85 shadow-xl"
             >
-              <div className="relative h-[136px] w-full">
+              <div className="relative h-[130px] w-full">
                 <img
-                  src="/assets/07608a5850466540.png"
+                  src={booking.cardImageUrl ?? booking.posterUrl}
                   alt={booking.movieTitle}
                   className="size-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#28302a] via-black/30 to-transparent" />
-                <span className="absolute left-3.5 top-3 rounded-full bg-[#8dffdf] px-3 py-0.5 text-[9px] font-bold tracking-wider text-[#14271f]">
-                  CONFIRMED
-                </span>
+                {booking.status === 'upcoming' && (
+                  <span className="absolute left-3.5 top-3 rounded-full bg-[#078d37] px-3 py-1 text-[9px] font-bold tracking-wider text-white">
+                    CONFIRMED
+                  </span>
+                )}
                 <div className="absolute inset-x-4 bottom-2.5">
                   <h2 className="text-[19px] font-bold text-white">{booking.movieTitle}</h2>
                   <p className="text-[11px] text-white/80">
@@ -123,22 +139,57 @@ export const TicketsDashboardScreen: React.FC<TicketsDashboardScreenProps> = ({
                   </div>
                 </div>
 
-                <p className="mt-3 text-[11px] text-white/65">
-                  {booking.seats.length} {booking.seats.length === 1 ? 'ticket' : 'tickets'}  •  Keep your ticket ready at the entrance
-                </p>
+                {booking.status === 'past' ? (
+                  <div className="mt-3 flex items-center gap-2 text-[11px] text-white/65">
+                    <span>
+                      {booking.seats.length} {booking.seats.length === 1 ? 'ticket' : 'tickets'}
+                    </span>
+                    <span aria-label={`${booking.rating ?? 0} out of 5 stars`} className="flex gap-0.5">
+                      {Array.from({ length: booking.rating ?? 0 }, (_, index) => (
+                        <Star
+                          key={index}
+                          aria-hidden="true"
+                          className="size-5 fill-[#20c94a] text-[#20c94a]"
+                        />
+                      ))}
+                    </span>
+                  </div>
+                ) : booking.status === 'upcoming' ? (
+                  <p className="mt-3 text-[11px] text-white/65">
+                    {booking.seats.length} {booking.seats.length === 1 ? 'ticket' : 'tickets'}  •  Keep your ticket ready at the entrance
+                  </p>
+                ) : (
+                  <p className="mt-3 text-[11px] text-white/65">
+                    {booking.seats.length} {booking.seats.length === 1 ? 'ticket' : 'tickets'}
+                  </p>
+                )}
 
                 <div className="my-3.5 border-t border-dashed border-white/20" />
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate('mobile-ticket')}
-                  className="h-[44px] w-full rounded-[22px] bg-[#8dffdf] text-[14px] font-semibold text-[#14271f] shadow-[0_0_20px_rgba(141,255,223,0.25)] transition hover:brightness-105"
-                >
-                  View ticket
-                </button>
-                <p className="mt-2.5 text-center text-[10px] text-white/60">
-                  Your booking is saved and ready to go.
-                </p>
+                {booking.status === 'cancelled' ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="h-[44px] w-full cursor-not-allowed rounded-[22px] bg-[#ff3b43] text-[14px] font-semibold text-[#190d0d]"
+                  >
+                    Cancelled
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onViewTicket(booking.id)}
+                      className="h-[44px] w-full rounded-[22px] bg-[#8dffdf] text-[14px] font-semibold text-[#14271f] shadow-[0_0_20px_rgba(141,255,223,0.25)] transition hover:brightness-105"
+                    >
+                      View ticket
+                    </button>
+                    <p className="mt-2.5 text-center text-[10px] text-white/60">
+                      {booking.status === 'past'
+                        ? 'Your past booking is saved.'
+                        : 'Your booking is saved and ready to go.'}
+                    </p>
+                  </>
+                )}
               </div>
             </div>
           ))

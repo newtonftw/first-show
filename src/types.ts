@@ -14,6 +14,7 @@ export type ScreenId =
   | 'privacy';
 
 export type HomeTab = 'now-showing' | 'coming-soon' | 'imax';
+export type TicketTab = 'upcoming' | 'past' | 'cancelled';
 
 export interface Movie {
   id: string;
@@ -58,5 +59,7 @@ export interface TicketBooking {
   totalPrice: number;
   status: 'upcoming' | 'past' | 'cancelled';
   posterUrl: string;
+  cardImageUrl?: string;
+  rating?: number;
   barcodeUrl: string;
 }

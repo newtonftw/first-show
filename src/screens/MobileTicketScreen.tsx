@@ -4,6 +4,7 @@ import { TicketBooking } from '../types';
 
 interface MobileTicketScreenProps {
   bookings: TicketBooking[];
+  selectedBookingId: string;
   onBack: () => void;
 }
 
@@ -33,9 +34,13 @@ const SeatLabel: React.FC<{ seats: string[] }> = ({ seats }) => (
 
 export const MobileTicketScreen: React.FC<MobileTicketScreenProps> = ({
   bookings,
+  selectedBookingId,
   onBack,
 }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(() => {
+    const selectedIndex = bookings.findIndex((booking) => booking.id === selectedBookingId);
+    return selectedIndex === -1 ? 0 : selectedIndex;
+  });
   const ticket = bookings[activeIndex] ?? bookings[0];
   const dotCount = Math.max(3, bookings.length);
 

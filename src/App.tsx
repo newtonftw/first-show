@@ -6,7 +6,7 @@ import {
   INITIAL_BOOKINGS,
   MOVIES,
 } from './data/mockData';
-import { Cinema, Movie, ScreenId, TicketBooking } from './types';
+import { Cinema, Movie, ScreenId, TicketBooking, TicketTab } from './types';
 import { BottomNav } from './components/BottomNav';
 import { StartScreen } from './screens/StartScreen';
 import { LoginScreen } from './screens/LoginScreen';
@@ -56,6 +56,8 @@ export function App() {
   const [bookingDate, setBookingDate] = useState('Wed 23');
   const [bookingTime, setBookingTime] = useState('20:55');
   const [bookings, setBookings] = useState<TicketBooking[]>(INITIAL_BOOKINGS);
+  const [activeTicketBookingId, setActiveTicketBookingId] = useState(INITIAL_BOOKINGS[0].id);
+  const [ticketTab, setTicketTab] = useState<TicketTab>('upcoming');
   const [userName, setUserName] = useState('Alex Morgan');
   const [userHandle, setUserHandle] = useState('alex.morgan0907');
 
@@ -87,6 +89,7 @@ export function App() {
       barcodeUrl: '/assets/843f82347da72458.png',
     };
     setBookings((prev) => [newBooking, ...prev]);
+    setActiveTicketBookingId(newBooking.id);
     setScreen('mobile-ticket');
   };
 
@@ -217,13 +220,19 @@ export function App() {
                 {screen === 'mobile-ticket' && (
                   <MobileTicketScreen
                     bookings={bookings}
+                    selectedBookingId={activeTicketBookingId}
                     onBack={() => setScreen('tickets')}
                   />
                 )}
                 {screen === 'tickets' && (
                   <TicketsDashboardScreen
                     bookings={bookings}
-                    onNavigate={setScreen}
+                    tab={ticketTab}
+                    onTabChange={setTicketTab}
+                    onViewTicket={(bookingId) => {
+                      setActiveTicketBookingId(bookingId);
+                      setScreen('mobile-ticket');
+                    }}
                   />
                 )}
                 {screen === 'profile' && (
