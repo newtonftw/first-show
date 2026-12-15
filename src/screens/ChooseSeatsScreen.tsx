@@ -391,7 +391,7 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
             type="button"
             onClick={togglePaymentWheel}
             aria-label="Roll to change payment method"
-            className="pointer-events-auto absolute left-[18px] bottom-[18px] z-30 flex w-[142px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-medium text-white/90 transition hover:text-[#8dffdf]"
+            className="pointer-events-auto absolute left-[18px] bottom-[34px] z-30 flex h-[30px] w-[112px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#8dffdf]/35 bg-[#176b31]/80 px-1 text-[9px] font-medium text-white transition hover:text-[#8dffdf]"
           >
             <div className="size-[18px] rotate-140">
               <img
@@ -407,7 +407,7 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
             type="button"
             onClick={togglePaymentWheel}
             aria-label="Roll to change payment method"
-            className="pointer-events-auto absolute right-[18px] bottom-[18px] z-30 flex w-[142px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-medium text-white/90 transition hover:text-[#8dffdf]"
+            className="pointer-events-auto absolute right-[18px] bottom-[34px] z-30 flex h-[30px] w-[112px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#8dffdf]/35 bg-[#176b31]/80 px-1 text-[9px] font-medium text-white transition hover:text-[#8dffdf]"
           >
             <span>Roll to change</span>
             <div className="size-[18px] -rotate-135">
