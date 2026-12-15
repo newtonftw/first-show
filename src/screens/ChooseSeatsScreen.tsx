@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { motion, MotionConfig } from 'motion/react';
 import { Movie } from '../types';
 import { BACK_ROW_SEATS, SEAT_ROWS } from '../data/mockData';
 
@@ -11,7 +11,9 @@ interface ChooseSeatsScreenProps {
   onCompletePayment: (seats: string[], total: number) => void;
 }
 
-const PAYMENT_METHODS = ['G Pay', 'Apple Pay', 'Card'];
+const SEAT_SVG_AVAILABLE = '/assets/75cf5eeb38a551b8.svg';
+const SEAT_SVG_SELECTED = '/assets/39eef6a913b7fe5b.svg';
+const SEAT_SVG_TAKEN = '/assets/ac2ba2587b79758c.svg';
 
 export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
   movie,
@@ -21,7 +23,6 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
   onCompletePayment,
 }) => {
   const [selectedSeats, setSelectedSeats] = useState<string[]>(['F5', 'F6']);
-  const [paymentIndex, setPaymentIndex] = useState(0);
 
   const toggleSeat = (seatId: string, isTaken: boolean) => {
     if (isTaken) return;
@@ -30,11 +31,17 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
     );
   };
 
-  const total = selectedSeats.length * movie.pricePerSeat;
   const sortedSeats = [...selectedSeats].sort();
+  const total = sortedSeats.length * movie.pricePerSeat;
 
-  const renderSeatButton = (seatId: string, isTaken: boolean) => {
+  const renderSeat = (seatId: string, isTaken: boolean, widthClass = 'w-[30px]') => {
     const isSelected = selectedSeats.includes(seatId);
+    const src = isTaken
+      ? SEAT_SVG_TAKEN
+      : isSelected
+        ? SEAT_SVG_SELECTED
+        : SEAT_SVG_AVAILABLE;
+
     return (
       <button
         key={seatId}
@@ -42,186 +49,434 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
         disabled={isTaken}
         onClick={() => toggleSeat(seatId, isTaken)}
         aria-label={`Seat ${seatId} ${isTaken ? 'taken' : isSelected ? 'selected' : 'available'}`}
-        className={`relative flex h-[22px] w-[26px] items-center justify-center rounded-t-[6px] rounded-b-[4px] border-b-[3px] transition-transform ${
-          isTaken
-            ? 'cursor-not-allowed bg-[#a7dc6c] border-[#7ab344] opacity-90'
-            : isSelected
-              ? 'bg-[#179628] border-[#0e6419] scale-105 shadow-[0_0_12px_rgba(23,150,40,0.65)]'
-              : 'bg-[#e6e7e4] border-[#b2b5ae] hover:scale-105 hover:bg-white'
+        className={`relative h-[22px] ${widthClass} transition-transform ${
+          isTaken ? 'cursor-not-allowed' : 'cursor-pointer hover:scale-110 active:scale-95'
         }`}
       >
-        <span
-          className={`h-[9px] w-[14px] rounded-[2px] border ${
-            isTaken
-              ? 'border-[#6ca238]/60'
-              : isSelected
-                ? 'border-[#8dffdf]/60'
-                : 'border-black/20'
-          }`}
-        />
+        <img alt="" className="absolute inset-0 block size-full max-w-none" src={src} />
       </button>
     );
   };
 
   return (
-    <div className="relative flex min-h-full w-full flex-col justify-between overflow-hidden bg-[#191816]">
-      {/* Header */}
-      <div className="px-5 pt-5">
-        <div className="flex items-center gap-4">
+    <MotionConfig reducedMotion="user">
+      <div
+        className="relative h-[852px] w-full overflow-hidden bg-[#191816]"
+        data-name="Choose Seat & Checkout"
+        data-node-id="4:13"
+      >
+        {/* Top Navigation */}
+        <div
+          className="absolute left-[22px] top-[24px] h-[44px] w-[358px]"
+          data-name="Top Navigation"
+          data-node-id="4:175"
+        >
+          <p
+            className="absolute left-1/2 top-[7px] -translate-x-1/2 font-bold text-[20px] leading-normal text-white whitespace-nowrap"
+            data-node-id="4:173"
+          >
+            Choose Seats
+          </p>
           <button
             type="button"
             onClick={onBack}
             aria-label="Go back"
-            className="flex size-10 items-center justify-center rounded-full border border-[#8dffdf]/40 bg-white/10 text-white transition hover:border-[#8dffdf]"
+            className="absolute left-0 top-0 size-[44px] cursor-pointer transition-transform hover:scale-105"
+            data-name="Arrow Left Button"
+            data-node-id="634:3686"
           >
-            <ArrowLeft className="size-5" />
+            <img
+              alt=""
+              className="absolute inset-0 block size-full max-w-none"
+              src="/assets/f2700294deec2c15.svg"
+            />
           </button>
-          <h1 className="text-[18px] font-semibold text-white">Choose Seats</h1>
         </div>
 
-        <div className="mt-4">
-          <h2 className="text-[22px] font-bold text-white">{movie.title}</h2>
-          <p className="mt-0.5 text-[12px] text-white/70">
-            {dateLabel}  •  {timeLabel}  •  {movie.formats[0]}
+        {/* Movie name & Date and Time */}
+        <div
+          className="absolute left-[26px] top-[90px]"
+          data-name="Movie name & Date and TIme"
+          data-node-id="7:354"
+        >
+          <p
+            className="text-[25px] font-semibold leading-normal text-white whitespace-nowrap"
+            data-node-id="6:29"
+          >
+            {movie.title}
+          </p>
+          <p
+            className="mt-1 text-[14px] font-normal leading-normal text-[#d3d5cc] whitespace-pre"
+            data-node-id="6:30"
+          >
+            {`${dateLabel}  •  ${timeLabel}  •  ${movie.formats[0] ?? '2D'}`}
           </p>
         </div>
 
-        {/* Glowing Screen Arc */}
-        <div className="mt-5 flex flex-col items-center">
-          <svg viewBox="0 0 320 26" className="w-[88%] overflow-visible">
-            <defs>
-              <filter id="screenGlow" x="-20%" y="-80%" width="140%" height="260%">
-                <feGaussianBlur stdDeviation="4" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-            <path
-              d="M 10 22 Q 160 -4 310 22"
-              fill="none"
-              stroke="#20c737"
-              strokeWidth="4"
-              strokeLinecap="round"
-              filter="url(#screenGlow)"
-            />
-          </svg>
-          <span className="-mt-1 text-[10px] tracking-[0.28em] text-white/60">
-            SCREEN
-          </span>
-        </div>
-
-        {/* Seat Grid */}
-        <div className="mt-5 space-y-3.5">
-          {SEAT_ROWS.map((r) => (
-            <div key={r.row} className="flex items-center justify-between px-2">
-              <div className="flex gap-2">
-                {r.left.map((id) => renderSeatButton(id, r.taken.includes(id)))}
-              </div>
-              <div className="flex gap-2">
-                {r.right.map((id) => renderSeatButton(id, r.taken.includes(id)))}
-              </div>
+        {/* Screen & Rows */}
+        <div className="contents" data-name="Row & screen" data-node-id="13:3917">
+          <div
+            className="absolute left-1/2 top-[178px] h-[29px] w-[330px] -translate-x-1/2"
+            data-name="Screen"
+            data-node-id="4:187"
+          >
+            <div className="absolute inset-[-69.23%_-6.06%_-69.24%_-6.06%]">
+              <img
+                alt=""
+                className="block size-full max-w-none"
+                src="/assets/69699a4deba0f65b.svg"
+              />
             </div>
-          ))}
+          </div>
 
-          <div className="flex items-center justify-between px-1 pt-3">
-            {BACK_ROW_SEATS.seats.map((id) =>
-              renderSeatButton(id, BACK_ROW_SEATS.taken.includes(id))
+          <p
+            className="absolute left-1/2 top-[190px] -translate-x-1/2 text-[10px] font-normal leading-normal text-[#b6b7ae] whitespace-nowrap"
+            data-node-id="6:34"
+          >
+            S C R E E N
+          </p>
+
+          {/* Rows 1 - 5 */}
+          {[252, 293, 333, 373, 415].map((topPx, rowIdx) => {
+            const row = SEAT_ROWS[rowIdx];
+            return (
+              <div
+                key={row.row}
+                style={{ top: `${topPx}px` }}
+                className="absolute inset-x-[44px] flex items-center justify-between"
+              >
+                <div className="flex items-center gap-[10px]">
+                  {row.left.map((id, i) =>
+                    renderSeat(id, row.taken.includes(id), i < 2 ? 'w-[29px]' : 'w-[30px]')
+                  )}
+                </div>
+                <div className="flex items-center gap-[11px]">
+                  {row.right.map((id) => renderSeat(id, row.taken.includes(id), 'w-[30px]'))}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Row 6 (Back Row) */}
+          <div
+            className="absolute inset-x-[24px] top-[477px] flex items-center justify-between"
+            data-name="Row 6"
+            data-node-id="4:218"
+          >
+            {BACK_ROW_SEATS.seats.map((id, i) =>
+              renderSeat(id, BACK_ROW_SEATS.taken.includes(id), i < 2 ? 'w-[29px]' : 'w-[30px]')
             )}
           </div>
         </div>
 
-        {/* Legend */}
-        <div className="mt-5 flex items-center justify-around text-[11px] text-white/75">
-          <div className="flex items-center gap-2">
-            <span className="size-3.5 rounded-[4px] bg-white" />
-            <span>Available</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="size-3.5 rounded-[4px] bg-[#179628]" />
-            <span>Selected</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="size-3.5 rounded-[4px] bg-[#a7dc6c]" />
-            <span>Taken</span>
-          </div>
-        </div>
-
-        {/* Selection Summary */}
-        <div className="mt-5 border-t border-white/10 pt-4">
-          <h3 className="text-[16px] font-semibold text-white">Select your seats</h3>
-          <p className="text-[11px] text-white/60">Find your favorite view.</p>
-
-          <div className="mt-3 flex items-end justify-between">
-            <div>
-              <p className="text-[11px] text-white/60">Your seats</p>
-              <p className="text-[18px] font-semibold text-white">
-                {sortedSeats.length > 0 ? sortedSeats.join(', ') : 'None'}
-              </p>
-              <p className="text-[11px] text-[#8dffdf]/85">
-                {sortedSeats.length} standard {sortedSeats.length === 1 ? 'ticket' : 'tickets'}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-[11px] text-white/60">Total</p>
-              <p className="text-[20px] font-bold text-white">₹{total.toFixed(2)}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Curved Green Bottom Payment Arc */}
-      <div className="relative mt-4 flex h-[142px] w-full flex-col items-center justify-end overflow-hidden pb-4">
-        <div
-          className="absolute -bottom-[150px] left-1/2 h-[290px] w-[460px] -translate-x-1/2 rounded-full border-t-2 border-[#8dffdf]/60 shadow-[0_-12px_40px_rgba(32,199,55,0.45)]"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 25%, #37b74a 0%, #1d6d29 55%, #113417 100%)',
-          }}
-        />
-
-        <div className="relative z-10 flex w-full items-center justify-between px-6 pb-1">
-          <button
-            type="button"
-            onClick={() => setPaymentIndex((i) => (i + PAYMENT_METHODS.length - 1) % PAYMENT_METHODS.length)}
-            aria-label="Previous payment method"
-            className="flex items-center gap-1 text-[10px] text-white/80 hover:text-white"
+        {/* Seat Status Legend */}
+        <div className="contents" data-name="Seat status" data-node-id="7:352">
+          <div
+            className="absolute left-[24px] top-[524px] size-[12px] rounded-[3px] bg-white"
+            data-name="Available legend"
+            data-node-id="7:342"
+          />
+          <p
+            className="absolute left-[43px] top-[521px] text-[11px] font-normal text-[#b6b7ae] whitespace-nowrap"
+            data-node-id="7:343"
           >
-            <ArrowUpRight className="size-4" />
-            <span>Roll</span>
-          </button>
+            Available
+          </p>
+          <div
+            className="absolute left-[132px] top-[524px] size-[12px] rounded-[3px] bg-[#239931]"
+            data-name="Selected legend"
+            data-node-id="7:344"
+          />
+          <p
+            className="absolute left-[151px] top-[521px] text-[11px] font-normal text-[#b6b7ae] whitespace-nowrap"
+            data-node-id="7:345"
+          >
+            Selected
+          </p>
+          <div
+            className="absolute left-[240px] top-[524px] size-[12px] rounded-[3px] bg-[#b5d97d]"
+            data-name="Taken legend"
+            data-node-id="7:346"
+          />
+          <p
+            className="absolute left-[259px] top-[521px] text-[11px] font-normal text-[#b6b7ae] whitespace-nowrap"
+            data-node-id="7:347"
+          >
+            Taken
+          </p>
+        </div>
 
-          <div className="flex flex-col items-center">
-            <button
-              type="button"
-              disabled={sortedSeats.length === 0}
-              onClick={() => onCompletePayment(sortedSeats, total)}
-              className="text-[24px] font-bold text-white transition hover:scale-105 disabled:opacity-50"
+        {/* Select your seats */}
+        <div className="contents" data-name="Select your Seats" data-node-id="7:355">
+          <p
+            className="absolute left-[22px] top-[549px] text-[20px] font-medium text-white whitespace-nowrap"
+            data-node-id="7:349"
+          >
+            Select your seats
+          </p>
+          <p
+            className="absolute left-[22px] top-[579px] text-[12px] font-normal text-[#b6b7ae] whitespace-nowrap"
+            data-node-id="7:350"
+          >
+            Find your favorite view.
+          </p>
+        </div>
+
+        {/* Booking Summary */}
+        <div
+          className="absolute left-px top-[609px] h-[197px] w-[402px] overflow-clip"
+          data-name="Booking summary"
+          data-node-id="6:20"
+        >
+          <div
+            className="absolute left-[26px] top-0 h-px w-[350px] bg-[#3c4031]"
+            data-name="Summary divider"
+            data-node-id="6:106"
+          />
+          <p
+            className="absolute left-[26px] top-[18px] text-[12px] font-normal text-[#b6b7ae] whitespace-nowrap"
+            data-node-id="6:107"
+          >
+            Your seats
+          </p>
+          <p
+            className="absolute left-[26px] top-[40px] text-[20px] font-medium text-white whitespace-nowrap"
+            data-node-id="6:108"
+          >
+            {sortedSeats.length > 0 ? sortedSeats.join(', ') : 'None'}
+          </p>
+          <p
+            className="absolute left-[318px] top-[18px] text-[12px] font-normal text-[#b6b7ae] whitespace-nowrap"
+            data-node-id="6:109"
+          >
+            Total
+          </p>
+          <p
+            className="absolute right-[26px] top-[40px] text-[20px] font-semibold text-white whitespace-nowrap"
+            data-node-id="6:110"
+          >
+            ₹{total.toFixed(2)}
+          </p>
+          <p
+            className="absolute left-[26px] top-[78px] text-[12px] font-normal text-[#b6b7ae] whitespace-nowrap"
+            data-node-id="6:111"
+          >
+            {sortedSeats.length} standard {sortedSeats.length === 1 ? 'ticket' : 'tickets'}
+          </p>
+        </div>
+
+        {/* Buy Button 2 (Card Pay Rotating Wheel - Figma Motion 7:1718) */}
+        <div
+          className="absolute left-[-74px] top-[703px] h-[552px] w-[551px] overflow-visible pointer-events-none"
+          data-node-id="7:1718"
+        >
+          <motion.div
+            className="relative size-full"
+            style={{
+              transformOrigin: '50% 50%',
+              '--motion-design-transform': 'initial',
+              '--motion-design-transform-inverse': 'initial',
+              '--motion-layout-transform': 'translate(0px)',
+            } as React.CSSProperties}
+            transformTemplate={(_, generated) =>
+              `var(--motion-layout-transform, translate(0px)) ${generated === 'none' ? '' : generated}`
+            }
+            initial={{ rotate: 180 }}
+            animate={{ rotate: [180, 360, 360] }}
+            transition={{
+              duration: 2,
+              times: [0, 0.4956, 1],
+              ease: [[0.5, 0, 0.5, 1], 'linear'],
+              repeat: Infinity,
+            }}
+            data-motion-for="7:1718"
+            data-name="Buy button 2"
+          >
+            <div
+              className="absolute left-[calc(50%+0.5px)] top-[2px] size-[550px] -translate-x-1/2"
+              data-node-id="7:1697"
+            >
+              <div className="absolute inset-[-16.36%]">
+                <img
+                  alt=""
+                  className="block size-full max-w-none"
+                  src="/assets/6e58903b6476305f.svg"
+                />
+              </div>
+            </div>
+            <div
+              className="absolute left-[calc(50%+0.5px)] top-[2px] size-[550px] -translate-x-1/2"
+              data-node-id="7:1698"
+            >
+              <div className="absolute inset-[-16.36%]">
+                <img
+                  alt=""
+                  className="block size-full max-w-none"
+                  src="/assets/6e58903b6476305f.svg"
+                />
+              </div>
+            </div>
+            <div
+              className="absolute left-[calc(50%-0.5px)] top-[70px] h-[300px] w-[320px] -translate-x-1/2"
+              data-node-id="7:1699"
+            >
+              <img
+                alt=""
+                className="absolute inset-0 block size-full max-w-none"
+                src="/assets/a187f9b674fedeeb.svg"
+              />
+            </div>
+            <div
+              className="absolute left-[calc(50%-0.5px)] top-0 size-[550px] -translate-x-1/2"
+              data-node-id="7:1700"
+            >
+              <img
+                alt=""
+                className="absolute inset-0 block size-full max-w-none"
+                src="/assets/9fce705087c186f1.svg"
+              />
+            </div>
+            <p
+              className="absolute left-1/2 top-[13px] -translate-x-1/2 text-[36px] font-semibold leading-normal text-white whitespace-nowrap"
+              data-node-id="7:1710"
             >
               Pay ₹{total}
-            </button>
-            <button
-              type="button"
-              disabled={sortedSeats.length === 0}
-              onClick={() => onCompletePayment(sortedSeats, total)}
-              className="mt-1.5 flex h-[34px] items-center justify-center rounded-full border border-white/80 bg-[#191816]/90 px-5 text-[13px] font-semibold text-white shadow-lg transition hover:bg-black disabled:opacity-50"
+            </p>
+            <div
+              className="absolute left-[245px] top-[77px] size-[55px]"
+              data-name="mingcute:card-pay-line"
+              data-node-id="7:1726"
             >
-              {PAYMENT_METHODS[paymentIndex]}
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setPaymentIndex((i) => (i + 1) % PAYMENT_METHODS.length)}
-            aria-label="Next payment method"
-            className="flex items-center gap-1 text-[10px] text-white/80 hover:text-white"
-          >
-            <span>Change</span>
-            <ArrowDownRight className="size-4" />
-          </button>
+              <img
+                alt="Card Pay"
+                className="absolute inset-0 block size-full max-w-none"
+                src="/assets/b24f5780a873861b.svg"
+              />
+            </div>
+          </motion.div>
         </div>
+
+        {/* Buy Button (G Pay Rotating Wheel - Figma Motion 7:407) */}
+        <motion.div
+          className="pointer-events-none absolute left-[-74px] top-[703px] grid h-[1104px] w-[551px] grid-cols-[repeat(1,minmax(0,1fr))] grid-rows-[repeat(4,minmax(0,1fr))]"
+          style={{
+            transformOrigin: '50% 50%',
+            '--motion-design-transform': 'initial',
+            '--motion-design-transform-inverse': 'initial',
+            '--motion-layout-transform': 'translate(0px)',
+          } as React.CSSProperties}
+          transformTemplate={(_, generated) =>
+            `var(--motion-layout-transform, translate(0px)) ${generated === 'none' ? '' : generated}`
+          }
+          initial={{ rotate: 0 }}
+          animate={{ rotate: [0, 182.502, 182.502] }}
+          transition={{
+            duration: 2,
+            times: [0, 0.4956, 1],
+            ease: [[0.5, 0, 0.5, 1], 'linear'],
+            repeat: Infinity,
+          }}
+          data-name="Buy Button"
+          data-node-id="7:407"
+        >
+          <div
+            className="relative col-1 row-3 aspect-[500/500] shrink-0 justify-self-stretch"
+            data-node-id="7:358"
+          >
+            <img
+              alt=""
+              className="absolute inset-0 block size-full max-w-none"
+              src="/assets/7ca64d415e49d975.svg"
+            />
+          </div>
+          <div
+            className="relative col-1 row-[1/span_2] shrink-0 self-stretch justify-self-stretch"
+            data-node-id="7:359"
+          >
+            <div className="absolute inset-[-16.3%_-16.33%]">
+              <img
+                alt=""
+                className="block size-full max-w-none"
+                src="/assets/2fb7be0b68fc2ec5.svg"
+              />
+            </div>
+          </div>
+          <div
+            className="relative col-1 row-4 aspect-[500/500] shrink-0 justify-self-stretch"
+            data-node-id="7:1670"
+          >
+            <div className="absolute inset-[-16.36%_-16.33%]">
+              <img
+                alt=""
+                className="block size-full max-w-none"
+                src="/assets/fe017993f0528080.svg"
+              />
+            </div>
+          </div>
+          <div
+            className="absolute left-[calc(50%-0.5px)] top-[70px] h-[300px] w-[320px] -translate-x-1/2"
+            data-node-id="7:362"
+          >
+            <img
+              alt=""
+              className="absolute inset-0 block size-full max-w-none"
+              src="/assets/20bb7b97d91f8450.svg"
+            />
+          </div>
+          <p
+            className="absolute left-1/2 top-[13px] -translate-x-1/2 text-[36px] font-semibold leading-normal text-white whitespace-nowrap"
+            data-node-id="7:387"
+          >
+            Pay ₹{total}
+          </p>
+          <div
+            className="absolute left-[210px] top-[67px] h-[71px] w-[126px]"
+            data-name="Untitled design (5) 1"
+            data-node-id="7:378"
+          >
+            <img
+              alt="G Pay"
+              className="pointer-events-none absolute inset-0 size-full max-w-none object-cover"
+              src="/assets/06679da7c38b5361.png"
+            />
+          </div>
+        </motion.div>
+
+        {/* Diagonal Roll Arrows */}
+        <div
+          className="pointer-events-none absolute right-[40px] bottom-[34px] flex size-[26px] items-center justify-center"
+          data-node-id="7:408"
+        >
+          <div className="size-[18px] -rotate-135">
+            <img
+              alt=""
+              className="block size-full max-w-none"
+              src="/assets/03f7b320cd61f8f7.svg"
+            />
+          </div>
+        </div>
+        <div
+          className="pointer-events-none absolute left-[35px] bottom-[30px] flex size-[26px] items-center justify-center"
+          data-node-id="7:410"
+        >
+          <div className="size-[18px] rotate-140">
+            <img
+              alt=""
+              className="block size-full max-w-none"
+              src="/assets/d0b101ab947c8a14.svg"
+            />
+          </div>
+        </div>
+
+        {/* Clickable Payment Overlay */}
+        <button
+          type="button"
+          disabled={sortedSeats.length === 0}
+          onClick={() => onCompletePayment(sortedSeats, total)}
+          aria-label={`Pay ₹${total}`}
+          className="absolute inset-x-0 bottom-0 z-20 h-[145px] cursor-pointer bg-transparent focus:outline-none disabled:cursor-not-allowed"
+        />
       </div>
-    </div>
+    </MotionConfig>
   );
 };
