@@ -22,7 +22,8 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
   onBack,
   onCompletePayment,
 }) => {
-  const [selectedSeats, setSelectedSeats] = useState<string[]>(['F5', 'F6']);
+  const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
+  const [paymentMethod, setPaymentMethod] = useState<'gpay' | 'card'>('gpay');
 
   const toggleSeat = (seatId: string, isTaken: boolean) => {
     if (isTaken) return;
@@ -31,8 +32,13 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
     );
   };
 
+  const togglePaymentWheel = () => {
+    setPaymentMethod((prev) => (prev === 'gpay' ? 'card' : 'gpay'));
+  };
+
   const sortedSeats = [...selectedSeats].sort();
   const total = sortedSeats.length * movie.pricePerSeat;
+  const hasSeats = sortedSeats.length > 0;
 
   const renderSeat = (seatId: string, isTaken: boolean, widthClass = 'w-[30px]') => {
     const isSelected = selectedSeats.includes(seatId);
@@ -43,18 +49,21 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
         : SEAT_SVG_AVAILABLE;
 
     return (
-      <button
+      <motion.button
         key={seatId}
         type="button"
         disabled={isTaken}
         onClick={() => toggleSeat(seatId, isTaken)}
+        whileTap={isTaken ? undefined : { scale: 0.88 }}
+        animate={{ scale: isSelected ? 1.08 : 1 }}
+        transition={{ duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
         aria-label={`Seat ${seatId} ${isTaken ? 'taken' : isSelected ? 'selected' : 'available'}`}
-        className={`relative h-[22px] ${widthClass} transition-transform ${
-          isTaken ? 'cursor-not-allowed' : 'cursor-pointer hover:scale-110 active:scale-95'
+        className={`relative h-[22px] ${widthClass} ${
+          isTaken ? 'cursor-not-allowed' : 'cursor-pointer hover:brightness-110'
         }`}
       >
         <img alt="" className="absolute inset-0 block size-full max-w-none" src={src} />
-      </button>
+      </motion.button>
     );
   };
 
@@ -243,7 +252,7 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
             className="absolute left-[26px] top-[40px] text-[20px] font-medium text-white whitespace-nowrap"
             data-node-id="6:108"
           >
-            {sortedSeats.length > 0 ? sortedSeats.join(', ') : 'None'}
+            {hasSeats ? sortedSeats.join(', ') : 'None'}
           </p>
           <p
             className="absolute left-[318px] top-[18px] text-[12px] font-normal text-[#b6b7ae] whitespace-nowrap"
@@ -265,217 +274,160 @@ export const ChooseSeatsScreen: React.FC<ChooseSeatsScreenProps> = ({
           </p>
         </div>
 
-        {/* Buy Button 2 (Card Pay Rotating Wheel - Figma Motion 7:1718) */}
-        <div
-          className="absolute left-[-74px] top-[703px] h-[552px] w-[551px] overflow-visible pointer-events-none"
-          data-node-id="7:1718"
+        {/* Payment Wheel Container: springs up when >=1 seat is selected (0.6s EASE_IN_BACK) */}
+        <motion.div
+          animate={{
+            y: hasSeats ? 0 : 190,
+            opacity: hasSeats ? 1 : 0,
+          }}
+          transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[155px]"
         >
-          <motion.div
-            className="relative size-full"
-            style={{
-              transformOrigin: '50% 50%',
-              '--motion-design-transform': 'initial',
-              '--motion-design-transform-inverse': 'initial',
-              '--motion-layout-transform': 'translate(0px)',
-            } as React.CSSProperties}
-            transformTemplate={(_, generated) =>
-              `var(--motion-layout-transform, translate(0px)) ${generated === 'none' ? '' : generated}`
-            }
-            initial={{ rotate: 180 }}
-            animate={{ rotate: [180, 360, 360] }}
-            transition={{
-              duration: 2,
-              times: [0, 0.4956, 1],
-              ease: [[0.5, 0, 0.5, 1], 'linear'],
-              repeat: Infinity,
-            }}
-            data-motion-for="7:1718"
-            data-name="Buy button 2"
+          {/* Buy Button 2 (Card Pay Wheel 7:1718) */}
+          <div
+            className="absolute left-[-74px] top-[6px] h-[552px] w-[551px] overflow-visible"
+            data-node-id="7:1718"
           >
-            <div
-              className="absolute left-[calc(50%+0.5px)] top-[2px] size-[550px] -translate-x-1/2"
-              data-node-id="7:1697"
+            <motion.div
+              className="relative size-full"
+              style={{ transformOrigin: '50% 50%' }}
+              initial={false}
+              animate={{ rotate: paymentMethod === 'card' ? 360 : 180 }}
+              transition={{ duration: 0.35, ease: [0.5, 0, 0.5, 1] }}
+              data-name="Buy button 2"
             >
-              <div className="absolute inset-[-16.36%]">
+              <div className="absolute left-[calc(50%+0.5px)] top-[2px] size-[550px] -translate-x-1/2">
+                <div className="absolute inset-[-16.36%]">
+                  <img
+                    alt=""
+                    className="block size-full max-w-none"
+                    src="/assets/6e58903b6476305f.svg"
+                  />
+                </div>
+              </div>
+              <div className="absolute left-[calc(50%-0.5px)] top-[70px] h-[300px] w-[320px] -translate-x-1/2">
                 <img
                   alt=""
-                  className="block size-full max-w-none"
-                  src="/assets/6e58903b6476305f.svg"
+                  className="absolute inset-0 block size-full max-w-none"
+                  src="/assets/a187f9b674fedeeb.svg"
                 />
               </div>
-            </div>
-            <div
-              className="absolute left-[calc(50%+0.5px)] top-[2px] size-[550px] -translate-x-1/2"
-              data-node-id="7:1698"
-            >
-              <div className="absolute inset-[-16.36%]">
+              <div className="absolute left-[calc(50%-0.5px)] top-0 size-[550px] -translate-x-1/2">
                 <img
                   alt=""
-                  className="block size-full max-w-none"
-                  src="/assets/6e58903b6476305f.svg"
+                  className="absolute inset-0 block size-full max-w-none"
+                  src="/assets/9fce705087c186f1.svg"
                 />
               </div>
-            </div>
-            <div
-              className="absolute left-[calc(50%-0.5px)] top-[70px] h-[300px] w-[320px] -translate-x-1/2"
-              data-node-id="7:1699"
-            >
+              <p className="absolute left-1/2 top-[13px] -translate-x-1/2 text-[36px] font-semibold leading-normal text-white whitespace-nowrap">
+                Pay ₹{total}
+              </p>
+              <div className="absolute left-[245px] top-[77px] size-[55px]">
+                <img
+                  alt="Card Pay"
+                  className="absolute inset-0 block size-full max-w-none"
+                  src="/assets/b24f5780a873861b.svg"
+                />
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Buy Button (G Pay Wheel 7:407) */}
+          <motion.div
+            className="absolute left-[-74px] top-[6px] grid h-[1104px] w-[551px] grid-cols-[repeat(1,minmax(0,1fr))] grid-rows-[repeat(4,minmax(0,1fr))]"
+            style={{ transformOrigin: '50% 50%' }}
+            initial={false}
+            animate={{ rotate: paymentMethod === 'gpay' ? 0 : 180 }}
+            transition={{ duration: 0.35, ease: [0.5, 0, 0.5, 1] }}
+            data-name="Buy Button"
+            data-node-id="7:407"
+          >
+            <div className="relative col-1 row-3 aspect-[500/500] shrink-0 justify-self-stretch">
               <img
                 alt=""
                 className="absolute inset-0 block size-full max-w-none"
-                src="/assets/a187f9b674fedeeb.svg"
+                src="/assets/7ca64d415e49d975.svg"
               />
             </div>
-            <div
-              className="absolute left-[calc(50%-0.5px)] top-0 size-[550px] -translate-x-1/2"
-              data-node-id="7:1700"
-            >
+            <div className="relative col-1 row-[1/span_2] shrink-0 self-stretch justify-self-stretch">
+              <div className="absolute inset-[-16.3%_-16.33%]">
+                <img
+                  alt=""
+                  className="block size-full max-w-none"
+                  src="/assets/2fb7be0b68fc2ec5.svg"
+                />
+              </div>
+            </div>
+            <div className="relative col-1 row-4 aspect-[500/500] shrink-0 justify-self-stretch">
+              <div className="absolute inset-[-16.36%_-16.33%]">
+                <img
+                  alt=""
+                  className="block size-full max-w-none"
+                  src="/assets/fe017993f0528080.svg"
+                />
+              </div>
+            </div>
+            <div className="absolute left-[calc(50%-0.5px)] top-[70px] h-[300px] w-[320px] -translate-x-1/2">
               <img
                 alt=""
                 className="absolute inset-0 block size-full max-w-none"
-                src="/assets/9fce705087c186f1.svg"
+                src="/assets/20bb7b97d91f8450.svg"
               />
             </div>
-            <p
-              className="absolute left-1/2 top-[13px] -translate-x-1/2 text-[36px] font-semibold leading-normal text-white whitespace-nowrap"
-              data-node-id="7:1710"
-            >
+            <p className="absolute left-1/2 top-[13px] -translate-x-1/2 text-[36px] font-semibold leading-normal text-white whitespace-nowrap">
               Pay ₹{total}
             </p>
-            <div
-              className="absolute left-[245px] top-[77px] size-[55px]"
-              data-name="mingcute:card-pay-line"
-              data-node-id="7:1726"
-            >
+            <div className="absolute left-[210px] top-[67px] h-[71px] w-[126px]">
               <img
-                alt="Card Pay"
-                className="absolute inset-0 block size-full max-w-none"
-                src="/assets/b24f5780a873861b.svg"
+                alt="G Pay"
+                className="pointer-events-none absolute inset-0 size-full max-w-none object-cover"
+                src="/assets/06679da7c38b5361.png"
               />
             </div>
           </motion.div>
-        </div>
 
-        {/* Buy Button (G Pay Rotating Wheel - Figma Motion 7:407) */}
-        <motion.div
-          className="pointer-events-none absolute left-[-74px] top-[703px] grid h-[1104px] w-[551px] grid-cols-[repeat(1,minmax(0,1fr))] grid-rows-[repeat(4,minmax(0,1fr))]"
-          style={{
-            transformOrigin: '50% 50%',
-            '--motion-design-transform': 'initial',
-            '--motion-design-transform-inverse': 'initial',
-            '--motion-layout-transform': 'translate(0px)',
-          } as React.CSSProperties}
-          transformTemplate={(_, generated) =>
-            `var(--motion-layout-transform, translate(0px)) ${generated === 'none' ? '' : generated}`
-          }
-          initial={{ rotate: 0 }}
-          animate={{ rotate: [0, 182.502, 182.502] }}
-          transition={{
-            duration: 2,
-            times: [0, 0.4956, 1],
-            ease: [[0.5, 0, 0.5, 1], 'linear'],
-            repeat: Infinity,
-          }}
-          data-name="Buy Button"
-          data-node-id="7:407"
-        >
-          <div
-            className="relative col-1 row-3 aspect-[500/500] shrink-0 justify-self-stretch"
-            data-node-id="7:358"
+          {/* Interactive Roll-to-change Buttons (Left & Right) */}
+          <button
+            type="button"
+            onClick={togglePaymentWheel}
+            aria-label="Roll to change payment method"
+            className="pointer-events-auto absolute left-[18px] bottom-[18px] z-30 flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-white/90 transition hover:text-[#8dffdf]"
           >
-            <img
-              alt=""
-              className="absolute inset-0 block size-full max-w-none"
-              src="/assets/7ca64d415e49d975.svg"
-            />
-          </div>
-          <div
-            className="relative col-1 row-[1/span_2] shrink-0 self-stretch justify-self-stretch"
-            data-node-id="7:359"
-          >
-            <div className="absolute inset-[-16.3%_-16.33%]">
+            <div className="size-[18px] rotate-140">
               <img
                 alt=""
                 className="block size-full max-w-none"
-                src="/assets/2fb7be0b68fc2ec5.svg"
+                src="/assets/d0b101ab947c8a14.svg"
               />
             </div>
-          </div>
-          <div
-            className="relative col-1 row-4 aspect-[500/500] shrink-0 justify-self-stretch"
-            data-node-id="7:1670"
+            <span>Roll to change</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={togglePaymentWheel}
+            aria-label="Roll to change payment method"
+            className="pointer-events-auto absolute right-[18px] bottom-[18px] z-30 flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-white/90 transition hover:text-[#8dffdf]"
           >
-            <div className="absolute inset-[-16.36%_-16.33%]">
+            <span>Roll to change</span>
+            <div className="size-[18px] -rotate-135">
               <img
                 alt=""
                 className="block size-full max-w-none"
-                src="/assets/fe017993f0528080.svg"
+                src="/assets/03f7b320cd61f8f7.svg"
               />
             </div>
-          </div>
-          <div
-            className="absolute left-[calc(50%-0.5px)] top-[70px] h-[300px] w-[320px] -translate-x-1/2"
-            data-node-id="7:362"
-          >
-            <img
-              alt=""
-              className="absolute inset-0 block size-full max-w-none"
-              src="/assets/20bb7b97d91f8450.svg"
-            />
-          </div>
-          <p
-            className="absolute left-1/2 top-[13px] -translate-x-1/2 text-[36px] font-semibold leading-normal text-white whitespace-nowrap"
-            data-node-id="7:387"
-          >
-            Pay ₹{total}
-          </p>
-          <div
-            className="absolute left-[210px] top-[67px] h-[71px] w-[126px]"
-            data-name="Untitled design (5) 1"
-            data-node-id="7:378"
-          >
-            <img
-              alt="G Pay"
-              className="pointer-events-none absolute inset-0 size-full max-w-none object-cover"
-              src="/assets/06679da7c38b5361.png"
-            />
-          </div>
+          </button>
+
+          {/* Center Pay Button Hit Area */}
+          <button
+            type="button"
+            disabled={!hasSeats}
+            onClick={() => onCompletePayment(sortedSeats, total)}
+            aria-label={`Pay ₹${total} with ${paymentMethod === 'gpay' ? 'Google Pay' : 'Card'}`}
+            className="pointer-events-auto absolute left-1/2 bottom-0 z-20 h-[145px] w-[200px] -translate-x-1/2 cursor-pointer bg-transparent focus:outline-none"
+          />
         </motion.div>
-
-        {/* Diagonal Roll Arrows */}
-        <div
-          className="pointer-events-none absolute right-[40px] bottom-[34px] flex size-[26px] items-center justify-center"
-          data-node-id="7:408"
-        >
-          <div className="size-[18px] -rotate-135">
-            <img
-              alt=""
-              className="block size-full max-w-none"
-              src="/assets/03f7b320cd61f8f7.svg"
-            />
-          </div>
-        </div>
-        <div
-          className="pointer-events-none absolute left-[35px] bottom-[30px] flex size-[26px] items-center justify-center"
-          data-node-id="7:410"
-        >
-          <div className="size-[18px] rotate-140">
-            <img
-              alt=""
-              className="block size-full max-w-none"
-              src="/assets/d0b101ab947c8a14.svg"
-            />
-          </div>
-        </div>
-
-        {/* Clickable Payment Overlay */}
-        <button
-          type="button"
-          disabled={sortedSeats.length === 0}
-          onClick={() => onCompletePayment(sortedSeats, total)}
-          aria-label={`Pay ₹${total}`}
-          className="absolute inset-x-0 bottom-0 z-20 h-[145px] cursor-pointer bg-transparent focus:outline-none disabled:cursor-not-allowed"
-        />
       </div>
     </MotionConfig>
   );

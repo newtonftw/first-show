@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   CINEMAS,
   GENRES,
@@ -153,85 +154,96 @@ export function App() {
             'radial-gradient(circle at 45% 38%, rgba(31, 69, 43, 0.45) 0%, #191816 68%)',
         }}
       >
-        <div className="flex-1 overflow-y-auto overflow-x-hidden">
-          {screen === 'start' && <StartScreen onNavigate={setScreen} />}
-          {screen === 'login' && (
-            <LoginScreen onNavigate={setScreen} onLogin={handleLogin} />
-          )}
-          {screen === 'signup' && (
-            <SignUpScreen onNavigate={setScreen} onSignUp={handleSignUp} />
-          )}
-          {screen === 'home' && (
-            <HomeScreen
-              movies={MOVIES}
-              selectedCinemaName={selectedCinema.name}
-              upcomingBooking={bookings.find((b) => b.status === 'upcoming')}
-              onNavigate={setScreen}
-              onSelectMovieForBooking={handleSelectMovieForBooking}
-            />
-          )}
-          {screen === 'location' && (
-            <LocationScreen
-              cinemas={CINEMAS}
-              selectedCinemaId={selectedCinema.id}
-              onSelectCinema={(cinema) => {
-                setSelectedCinema(cinema);
-                setScreen('home');
-              }}
-            />
-          )}
-          {screen === 'movies' && (
-            <MoviesScreen
-              genres={GENRES}
-              movies={MOVIES}
-              onSelectMovieForBooking={handleSelectMovieForBooking}
-            />
-          )}
-          {screen === 'reservation' && (
-            <ReservationScreen
-              movie={bookingMovie}
-              initialDate={bookingDate}
-              initialTime={bookingTime}
-              onBack={() => setScreen('home')}
-              onConfirmDateTime={handleConfirmDateTime}
-            />
-          )}
-          {screen === 'choose-seats' && (
-            <ChooseSeatsScreen
-              movie={bookingMovie}
-              dateLabel={bookingDate}
-              timeLabel={bookingTime}
-              onBack={() => setScreen('reservation')}
-              onCompletePayment={handleCompletePayment}
-            />
-          )}
-          {screen === 'mobile-ticket' && (
-            <MobileTicketScreen
-              bookings={bookings}
-              onBack={() => setScreen('tickets')}
-            />
-          )}
-          {screen === 'tickets' && (
-            <TicketsDashboardScreen
-              bookings={bookings}
-              onNavigate={setScreen}
-            />
-          )}
-          {screen === 'profile' && (
-            <ProfileScreen
-              userName={userName}
-              userHandle={userHandle}
-              onNavigate={setScreen}
-              onSignOut={() => setScreen('login')}
-            />
-          )}
-          {screen === 'notifications' && (
-            <NotificationsScreen onBack={() => setScreen('profile')} />
-          )}
-          {screen === 'privacy' && (
-            <PrivacySecurityScreen onBack={() => setScreen('profile')} />
-          )}
-        </div>
+        <MotionConfig reducedMotion="user">
+          <div className="flex-1 overflow-y-auto overflow-x-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={screen}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: 'easeOut' }}
+                className="min-h-full w-full"
+              >
+                {screen === 'start' && <StartScreen onNavigate={setScreen} />}
+                {screen === 'login' && (
+                  <LoginScreen onNavigate={setScreen} onLogin={handleLogin} />
+                )}
+                {screen === 'signup' && (
+                  <SignUpScreen onNavigate={setScreen} onSignUp={handleSignUp} />
+                )}
+                {screen === 'home' && (
+                  <HomeScreen
+                    movies={MOVIES}
+                    selectedCinemaName={selectedCinema.name}
+                    upcomingBooking={bookings.find((b) => b.status === 'upcoming')}
+                    onNavigate={setScreen}
+                    onSelectMovieForBooking={handleSelectMovieForBooking}
+                  />
+                )}
+                {screen === 'location' && (
+                  <LocationScreen
+                    cinemas={CINEMAS}
+                    selectedCinemaId={selectedCinema.id}
+                    onSelectCinema={(cinema) => {
+                      setSelectedCinema(cinema);
+                      setScreen('home');
+                    }}
+                  />
+                )}
+                {screen === 'movies' && (
+                  <MoviesScreen
+                    genres={GENRES}
+                    movies={MOVIES}
+                    onSelectMovieForBooking={handleSelectMovieForBooking}
+                  />
+                )}
+                {screen === 'reservation' && (
+                  <ReservationScreen
+                    movie={bookingMovie}
+                    onBack={() => setScreen('home')}
+                    onConfirmDateTime={handleConfirmDateTime}
+                  />
+                )}
+                {screen === 'choose-seats' && (
+                  <ChooseSeatsScreen
+                    movie={bookingMovie}
+                    dateLabel={bookingDate}
+                    timeLabel={bookingTime}
+                    onBack={() => setScreen('reservation')}
+                    onCompletePayment={handleCompletePayment}
+                  />
+                )}
+                {screen === 'mobile-ticket' && (
+                  <MobileTicketScreen
+                    bookings={bookings}
+                    onBack={() => setScreen('tickets')}
+                  />
+                )}
+                {screen === 'tickets' && (
+                  <TicketsDashboardScreen
+                    bookings={bookings}
+                    onNavigate={setScreen}
+                  />
+                )}
+                {screen === 'profile' && (
+                  <ProfileScreen
+                    userName={userName}
+                    userHandle={userHandle}
+                    onNavigate={setScreen}
+                    onSignOut={() => setScreen('login')}
+                  />
+                )}
+                {screen === 'notifications' && (
+                  <NotificationsScreen onBack={() => setScreen('profile')} />
+                )}
+                {screen === 'privacy' && (
+                  <PrivacySecurityScreen onBack={() => setScreen('profile')} />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </MotionConfig>
 
         {showBottomNav && <BottomNav activeScreen={screen} onNavigate={setScreen} />}
       </main>

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { motion } from 'motion/react';
 import { ScreenId } from '../types';
 
 interface StartScreenProps {
@@ -6,6 +7,13 @@ interface StartScreenProps {
 }
 
 export const StartScreen: React.FC<StartScreenProps> = ({ onNavigate }) => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onNavigate('login');
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, [onNavigate]);
+
   return (
     <div
       className="relative flex min-h-full w-full flex-col items-center justify-between px-8 py-14"
@@ -15,7 +23,12 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onNavigate }) => {
       }}
     >
       <div />
-      <div className="flex flex-col items-center text-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="flex flex-col items-center text-center"
+      >
         <div className="relative flex items-center justify-center">
           <div className="absolute -inset-6 rounded-full bg-[#8dffdf]/15 blur-2xl" />
           <h1
@@ -31,7 +44,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onNavigate }) => {
         <p className="mt-3 text-[12px] tracking-[0.22em] uppercase text-[#8dffdf]/85">
           Your Next Great Escape
         </p>
-      </div>
+      </motion.div>
 
       <div className="flex w-full flex-col gap-3">
         <button
