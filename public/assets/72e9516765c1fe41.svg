@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="29" height="22" viewBox="0 0 29 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Seat">
+<path id="Union" d="M6 13C6 14.6569 7.34315 16 9 16H20C21.6569 16 23 14.6569 23 13V5C23 3.34315 24.3431 2 26 2C27.6569 2 29 3.34315 29 5V19C29 20.6569 27.6569 22 26 22H3C1.34315 22 0 20.6569 0 19V5C0 3.34315 1.34315 2 3 2C4.65685 2 6 3.34315 6 5V13Z" fill="#B5D97D"/>
+<path id="Rectangle 3" d="M7 3C7 1.34315 8.34315 0 10 0H19C20.6569 0 22 1.34315 22 3V13C22 13.5523 21.5523 14 21 14H8C7.44772 14 7 13.5523 7 13V3Z" fill="#B5D97D"/>
+</g>
+</svg>

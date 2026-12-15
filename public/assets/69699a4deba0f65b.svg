@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="370.003" height="68.8902" viewBox="0 0 370.003 68.8902" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Screen">
+<g id="Highlight" filter="url(#filter0_f_0_73)">
+<path d="M20.0013 48.8888C180.001 -16.1112 350.001 48.8888 350.001 48.8888" stroke-width="10" stroke-linecap="round" stroke="#1D4F23"/>
+</g>
+<path id="Highlight_2" d="M20.0013 48.8888C180.001 -16.1112 350.001 48.8888 350.001 48.8888" stroke-width="5" stroke-linecap="round" stroke="#249931"/>
+</g>
+<defs>
+<filter id="filter0_f_0_73" x="4.76837e-07" y="0" width="370.003" height="68.8902" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="7.5" result="effect1_foregroundBlur_0_73"/>
+</filter>
+</defs>
+</svg>
